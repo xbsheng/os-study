@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  ubuntu-dev:
+    build: .
+    platform: linux/amd64 # 强制使用x86架构
+    container_name: os-study-dev
+    restart: unless-stopped
+
+    # 挂载工作目录到容器中
+    volumes:
+      - ./workspace:/workspace # 挂载当前目录下的workspace文件夹
+      - ./scripts:/scripts # 挂载脚本目录
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw # X11转发支持（如果需要GUI工具）
+
+    # 环境变量
+    environment:
+      - DISPLAY=${DISPLAY:-:0} # X11显示
+      - DEBIAN_FRONTEND=noninteractive
+      - TZ=Asia/Shanghai
+
+    # 网络配置
+    # network_mode: host  # 注释掉host网络模式，使用默认bridge网络
+
+    # 端口映射（如果需要）
+    ports:
+      - '8080:8080' # 可以用于web服务
+      - '2222:22' # SSH端口
+
+    # 工作目录
+    working_dir: /workspace
+
+    # 保持容器运行
+    tty: true
+    stdin_open: true
+
+    # 启动命令 - 保持容器运行
+    command: tail -f /dev/null
